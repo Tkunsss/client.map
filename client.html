@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Location Tracker Client</title>
+</head>
+<body>
+    <h2>Location Tracker</h2>
+    <p id="status">Requesting location permission...</p>
+    <script>
+        async function getLocation() {
+            return new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        resolve({
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        });
+                    },
+                    (error) => {
+                        reject(error);
+                    }
+                );
+            });
+        }
+
+        async function sendLocation() {
+            const status = document.getElementById('status');
+            try {
+                const coords = await getLocation();
+                const locationData = {
+                    latitude: coords.latitude,
+                    longitude: coords.longitude,
+                    city: 'Unknown',
+                    country: 'Unknown'
+                };
+
+                const response = await fetch('http://127.0.0.1:5000/submit_location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(locationData)
+                });
+
+                if (response.ok) {
+                    status.textContent = 'Location sent successfully!';
+                } else {
+                    status.textContent = 'Failed to send location.';
+                }
+            } catch (error) {
+                status.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        sendLocation();
+        setInterval(sendLocation, 60000);
+    </script>
+</body>
+</html>
